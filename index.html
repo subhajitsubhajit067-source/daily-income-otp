@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Income OTP Login</title>
+<style>
+body {
+  margin: 0;
+  padding: 25px 18px;
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  text-align: center;
+  color: #102b83;
+}
+.logo {
+  font-size: 65px;
+  margin-top: 20px;
+}
+h1 {
+  font-size: 27px;
+  margin: 15px 0;
+}
+p {
+  color: #555;
+  font-size: 17px;
+}
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 18px;
+  margin: 12px 0;
+  border: 2px solid #0757ed;
+  border-radius: 12px;
+  font-size: 18px;
+}
+button {
+  width: 100%;
+  padding: 17px;
+  margin: 10px 0;
+  border: 0;
+  border-radius: 12px;
+  background: #0757ed;
+  color: white;
+  font-size: 21px;
+  font-weight: bold;
+}
+#verify {
+  background: #08b92c;
+}
+.note {
+  background: #e4edff;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 18px;
+  color: #102b83;
+}
+</style>
+</head>
+<body>
+
+<div class="logo">💰</div>
+<h1>Welcome to Daily Income!</h1>
+<p>Enter your mobile number to get OTP</p>
+
+<input type="tel" id="phone"
+placeholder="Enter 10-digit mobile number"
+maxlength="10">
+
+<button onclick="sendOTP()">✈ Send OTP</button>
+
+<p>OR</p>
+
+<input type="text" id="otp"
+placeholder="Enter 6-digit OTP"
+maxlength="6">
+
+<button id="verify" onclick="verifyOTP()">✓ Verify OTP</button>
+
+<div class="note">
+OTP will be sent to your mobile number.
+</div>
+
+<script>
+function sendOTP() {
+  let phone = document.getElementById("phone").value;
+  if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    alert("Please enter a valid 10-digit mobile number.");
+    return;
+  }
+  alert("OTP service will be connected with Firebase next.");
+}
+
+function verifyOTP() {
+  alert("Firebase OTP verification is not connected yet.");
+}
+</script>
+
+</body>
+  </html>

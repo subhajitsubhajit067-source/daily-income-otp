@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,18 +14,9 @@ body {
   text-align: center;
   color: #102b83;
 }
-.logo {
-  font-size: 65px;
-  margin-top: 20px;
-}
-h1 {
-  font-size: 27px;
-  margin: 15px 0;
-}
-p {
-  color: #555;
-  font-size: 17px;
-}
+.logo { font-size: 65px; margin-top: 20px; }
+h1 { font-size: 27px; margin: 15px 0; }
+p { color: #555; font-size: 17px; }
 input {
   box-sizing: border-box;
   width: 100%;
@@ -45,15 +37,19 @@ button {
   font-size: 21px;
   font-weight: bold;
 }
-#verify {
-  background: #08b92c;
-}
+#verify { background: #08b92c; }
 .note {
   background: #e4edff;
   padding: 15px;
   border-radius: 12px;
   margin-top: 18px;
   color: #102b83;
+  overflow-wrap: anywhere;
+}
+#recaptcha-container {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0;
 }
 </style>
 </head>
@@ -67,34 +63,117 @@ button {
 placeholder="Enter 10-digit mobile number"
 maxlength="10">
 
-<button onclick="sendOTP()">✈ Send OTP</button>
+<div id="recaptcha-container"></div>
 
-<p>OR</p>
+<button id="send" onclick="sendOTP()">✈ Send OTP</button>
+
+<p>Enter the 6-digit OTP</p>
 
 <input type="text" id="otp"
 placeholder="Enter 6-digit OTP"
-maxlength="6">
+maxlength="6"
+inputmode="numeric">
 
 <button id="verify" onclick="verifyOTP()">✓ Verify OTP</button>
 
-<div class="note">
+<div class="note" id="message">
 OTP will be sent to your mobile number.
 </div>
 
-<script>
-function sendOTP() {
-  let phone = document.getElementById("phone").value;
-  if (!/^[6-9][0-9]{9}$/.test(phone)) {
-    alert("Please enter a valid 10-digit mobile number.");
-    return;
-  }
-  alert("OTP service will be connected with Firebase next.");
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey:"AIzaSyBR2qJTfCLQfL4BCX7c_LiUVt3GJProfWM",
+  authDomain: "daily-income-ab85b.firebaseapp.com",
+  projectId: "daily-income-ab85b",
+  storageBucket: "daily-income-ab85b.firebasestorage.app",
+  messagingSenderId: "436253654472",
+  appId: "1:436253654472:web:882b92fe8179ed022814fd"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = "en";
+
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+function showMessage(message) {
+  document.getElementById("message").textContent = message;
 }
 
-function verifyOTP() {
-  alert("Firebase OTP verification is not connected yet.");
-}
+window.sendOTP = async function() {
+  const phone = document.getElementById("phone").value.trim();
+
+  if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    showMessage("Enter a valid 10-digit Indian mobile number.");
+    return;
+  }
+
+  try {
+    document.getElementById("send").disabled = true;
+
+    if (recaptchaVerifier) {
+      await recaptchaVerifier.clear();
+    }
+
+    recaptchaVerifier = new RecaptchaVerifier(
+      auth,
+      "recaptcha-container",
+      { size: "normal" }
+    );
+
+    await recaptchaVerifier.render();
+
+    confirmationResult = await signInWithPhoneNumber(
+      auth,
+      "+91" + phone,
+      recaptchaVerifier
+    );
+
+    showMessage("OTP sent. Check your mobile SMS.");
+  } catch (error) {
+    showMessage("Error: " + error.message);
+    if (recaptchaVerifier) {
+      await recaptchaVerifier.clear();
+      recaptchaVerifier = null;
+    }
+  } finally {
+    document.getElementById("send").disabled = false;
+  }
+};
+
+window.verifyOTP = async function() {
+  const code = document.getElementById("otp").value.trim();
+
+  if (!confirmationResult) {
+    showMessage("First press Send OTP.");
+    return;
+  }
+
+  if (!/^[0-9]{6}$/.test(code)) {
+    showMessage("Enter the correct 6-digit OTP.");
+    return;
+  }
+
+  try {
+    const result = await confirmationResult.confirm(code);
+    showMessage("Login successful! Welcome to Daily Income.");
+    console.log("User signed in:", result.user.uid);
+  } catch (error) {
+    showMessage("Verification failed: " + error.message);
+  }
+};
 </script>
 
 </body>
-  </html>
+</html>
